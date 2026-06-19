@@ -1,0 +1,53 @@
+---
+import Headline from '~/components/ui/Headline.astro';
+import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
+import type { Widget } from '~/types';
+
+interface GalleryImage {
+  src: string;
+  alt: string;
+}
+
+interface Props extends Widget {
+  heading?: string;
+  images?: GalleryImage[];
+}
+
+const {
+  heading = await Astro.slots.render('heading'),
+  images = [],
+
+  id,
+  isDark = false,
+  classes = {},
+  bg = await Astro.slots.render('bg'),
+} = Astro.props;
+---
+
+<WidgetWrapper id={id} isDark={isDark} containerClass={`max-w-6xl ${classes?.container ?? ''}`} bg={bg}>
+  {heading && <Headline title={heading} classes={classes?.headline as Record<string, string>} />}
+
+  {
+    images.length > 0 && (
+      <div class="gap-4 columns-1 sm:columns-2 lg:columns-3">
+        {images.map(({ src, alt }) => (
+          <figure class="group mb-4 overflow-hidden break-inside-avoid aw-gallery-item">
+            <img
+              src={src}
+              alt={alt}
+              loading="lazy"
+              decoding="async"
+              class="w-full h-auto transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+          </figure>
+        ))}
+      </div>
+    )
+  }
+</WidgetWrapper>
+
+<style>
+  .aw-gallery-item {
+    border-radius: var(--radius, 0.75rem);
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+import { Icon } from 'astro-icon/components';
+import Image from '~/components/common/Image.astro';
+import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
+import type { Widget } from '~/types';
+
+interface Props extends Widget {
+  title?: string;
+  tagline?: string;
+  content?: string;
+  image?: { src: string; alt: string };
+  highlights?: string[];
+}
+
+const {
+  title = await Astro.slots.render('title'),
+  tagline = await Astro.slots.render('tagline'),
+  content = await Astro.slots.render('content'),
+  image,
+  highlights = [],
+
+  id,
+  isDark = false,
+  classes = {},
+  bg = await Astro.slots.render('bg'),
+} = Astro.props;
+---
+
+<WidgetWrapper id={id} isDark={isDark} containerClass={`max-w-6xl ${classes?.container ?? ''}`} bg={bg}>
+  <div class="grid items-center gap-8 md:gap-12 lg:grid-cols-2">
+    {
+      image && (
+        <div class="intersect-once motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade">
+          <Image
+            class="w-full rounded-2xl shadow-lg object-cover"
+            src={image.src}
+            alt={image.alt}
+            widths={[400, 768, 1024]}
+            sizes="(max-width: 1023px) 100vw, 512px"
+            width={576}
+            height={640}
+            loading="lazy"
+            format="webp"
+          />
+        </div>
+      )
+    }
+
+    <div class="intersect-once motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade">
+      {tagline && <p class="text-base text-secondary font-bold tracking-wide uppercase">{tagline}</p>}
+      {title && <h2 class="text-3xl md:text-4xl font-bold font-heading leading-tight mt-2 mb-4">{title}</h2>}
+      {content && <p class="text-lg text-muted" set:html={content} />}
+
+      {
+        highlights.length > 0 && (
+          <ul class="mt-6 space-y-3">
+            {highlights.map((item) => (
+              <li class="flex items-start">
+                <Icon name="tabler:sparkles" class="h-6 w-6 mr-2 text-accent shrink-0" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</WidgetWrapper>

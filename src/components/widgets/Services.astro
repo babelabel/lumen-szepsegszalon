@@ -1,0 +1,51 @@
+---
+import { Icon } from 'astro-icon/components';
+import Headline from '~/components/ui/Headline.astro';
+import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
+import type { Widget } from '~/types';
+
+interface ServiceItem {
+  title: string;
+  description: string;
+  icon: string;
+}
+
+interface Props extends Widget {
+  title?: string;
+  subtitle?: string;
+  tagline?: string;
+  items?: ServiceItem[];
+}
+
+const {
+  title = await Astro.slots.render('title'),
+  subtitle = await Astro.slots.render('subtitle'),
+  tagline = await Astro.slots.render('tagline'),
+  items = [],
+
+  id,
+  isDark = false,
+  classes = {},
+  bg = await Astro.slots.render('bg'),
+} = Astro.props;
+---
+
+<WidgetWrapper id={id} isDark={isDark} containerClass={`max-w-6xl ${classes?.container ?? ''}`} bg={bg}>
+  <Headline title={title} subtitle={subtitle} tagline={tagline} classes={classes?.headline as Record<string, string>} />
+
+  {
+    items.length > 0 && (
+      <div class="grid gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map(({ title: itemTitle, description, icon }) => (
+          <div class="group flex flex-col h-full p-6 rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl dark:bg-slate-900 dark:border-slate-700 intersect-once motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade">
+            <div class="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white">
+              <Icon name={icon} class="h-7 w-7" />
+            </div>
+            <h3 class="text-xl font-semibold font-heading mb-2">{itemTitle}</h3>
+            <p class="text-muted">{description}</p>
+          </div>
+        ))}
+      </div>
+    )
+  }
+</WidgetWrapper>
